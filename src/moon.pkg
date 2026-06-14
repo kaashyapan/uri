@@ -1,0 +1,8 @@
+import {
+  "moonbitlang/core/string",
+  "moonbitlang/core/debug",
+}
+
+options(
+  is_main: true,
+)
