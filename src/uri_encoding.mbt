@@ -115,31 +115,31 @@ pub fn percent_encode(s : String, should_encode : (Char) -> Bool) -> String {
 ///|
 /// Encode a string for use in URI path segments
 pub fn encode_path_segment(s : String) -> String {
-  percent_encode(s, fn(c) { !(is_pchar(c)) && c != '%' })
+  percent_encode(s, fn(c) { !is_pchar(c) && c != '%' })
 }
 
 ///|
 /// Encode a string for use in URI query
 pub fn encode_query(s : String) -> String {
-  percent_encode(s, fn(c) { !(is_query_char(c)) && c != '%' })
+  percent_encode(s, fn(c) { !is_query_char(c) && c != '%' })
 }
 
 ///|
 /// Encode a string for use in URI fragment
 pub fn encode_fragment(s : String) -> String {
-  percent_encode(s, fn(c) { !(is_fragment_char(c)) && c != '%' })
+  percent_encode(s, fn(c) { !is_fragment_char(c) && c != '%' })
 }
 
 ///|
 /// Encode a string for use in URI userinfo
 pub fn encode_userinfo(s : String) -> String {
-  percent_encode(s, fn(c) { !(is_userinfo_char(c)) && c != '%' })
+  percent_encode(s, fn(c) { !is_userinfo_char(c) && c != '%' })
 }
 
 ///|
 /// Encode a string for use in URI reg-name (domain names)
 pub fn encode_reg_name(s : String) -> String {
-  percent_encode(s, fn(c) { !(is_reg_name_char(c)) && c != '%' })
+  percent_encode(s, fn(c) { !is_reg_name_char(c) && c != '%' })
 }
 
 ///|

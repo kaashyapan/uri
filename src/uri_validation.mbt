@@ -21,7 +21,7 @@ pub fn is_valid_uri_reference(uri_ref_string : String) -> Bool {
 ///|
 /// Check if URI is absolute (has scheme)
 pub fn is_absolute_uri(uri : URI) -> Bool {
-  !(uri.scheme.is_empty())
+  !uri.scheme.is_empty()
 }
 
 ///|
@@ -81,7 +81,7 @@ fn validate_file_uri(uri : URI) -> URIResult[Unit] {
         // Authority can be empty (localhost) or a host name
         match auth.host {
           HostType::RegName(name) =>
-            if name != "localhost" && !(name.is_empty()) {
+            if name != "localhost" && !name.is_empty() {
               // Non-empty, non-localhost hostnames in file URIs are implementation-dependent
               Ok(())
             } else {
@@ -198,7 +198,7 @@ fn validate_uri_structure(uri : URI) -> URIResult[Unit] {
   match uri.authority {
     Some(_) =>
       // With authority, path must be empty or start with '/'
-      if !(uri.path.is_empty()) && !(uri.path.has_prefix("/")) {
+      if !uri.path.is_empty() && !uri.path.has_prefix("/") {
         Err(
           InvalidPath(
             "Path must be empty or start with '/' when authority is present",

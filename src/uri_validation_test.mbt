@@ -7,7 +7,7 @@ test "uri validation basic" {
   ]
   for i = 0; i < valid_uris.length(); i = i + 1 {
     let is_valid = @uri.is_valid_uri(valid_uris[i])
-    if !(is_valid) {
+    if !is_valid {
       fail("URI should be valid: \{valid_uris[i]}")
     }
   }

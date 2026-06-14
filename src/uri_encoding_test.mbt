@@ -10,9 +10,7 @@ test "percent encoding basic" {
   ]
   for i = 0; i < test_cases.length(); i = i + 1 {
     let (input, expected) = test_cases[i]
-    let encoded = @uri.percent_encode(input, fn(c) {
-      !(@uri.is_unreserved(c))
-    })
+    let encoded = @uri.percent_encode(input, fn(c) { !@uri.is_unreserved(c) })
     assert_eq(encoded, expected)
   }
 }
@@ -44,7 +42,7 @@ test "percent encoding roundtrip" {
   for i = 0; i < test_strings.length(); i = i + 1 {
     let original = test_strings[i]
     let encoded = @uri.percent_encode(original, fn(c) {
-      !(@uri.is_unreserved(c)) && c != '%'
+      !@uri.is_unreserved(c) && c != '%'
     })
     match @uri.percent_decode(encoded) {
       Ok(decoded) => assert_eq(decoded, original)
