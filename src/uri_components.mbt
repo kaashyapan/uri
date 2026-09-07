@@ -187,9 +187,9 @@ pub fn normalize_uri_case(uri : URI) -> URI {
         HostType::RegName(name) => HostType::RegName(name.to_lower())
         other => other
       }
-      Some({ ..auth, host: normalized_host })
+      Some({ ..auth, host: normalized_host, })
     }
     None => None
   }
-  { ..uri, scheme: uri.scheme.to_lower(), authority: normalized_authority }
+  { ..uri, scheme: uri.scheme.to_lower(), authority: normalized_authority, }
 }

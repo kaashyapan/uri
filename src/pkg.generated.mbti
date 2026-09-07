@@ -1,0 +1,209 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "kaashyapan/uri"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn authority_to_string(Authority) -> String
+
+pub fn build_query_string(Array[(String, String)]) -> String
+
+pub fn classify_and_validate_path(String) -> Result[(PathType, String), URIError]
+
+pub fn create_authority(String?, HostType, Int?) -> Authority
+
+pub fn create_file_uri(String) -> Result[URI, URIError]
+
+pub fn create_http_uri(String, Int?, String, String?, String?) -> Result[URI, URIError]
+
+pub fn create_https_uri(String, Int?, String, String?, String?) -> Result[URI, URIError]
+
+pub fn create_simple_uri(String, String) -> Result[URI, URIError]
+
+pub fn create_uri(String, Authority?, String, String?, String?) -> Result[URI, URIError]
+
+pub fn encode_fragment(String) -> String
+
+pub fn encode_path_segment(String) -> String
+
+pub fn encode_query(String) -> String
+
+pub fn encode_reg_name(String) -> String
+
+pub fn encode_userinfo(String) -> String
+
+pub fn find_char_index(String, Char) -> Int?
+
+pub fn find_last_index_str(String, String) -> Int?
+
+pub fn hex_to_int(Char) -> Int?
+
+pub fn int_to_hex(Int) -> Char?
+
+pub fn is_absolute_uri(URI) -> Bool
+
+pub fn is_fragment_char(Char) -> Bool
+
+pub fn is_gen_delim(Char) -> Bool
+
+pub fn is_pchar(Char) -> Bool
+
+pub fn is_query_char(Char) -> Bool
+
+pub fn is_reg_name_char(Char) -> Bool
+
+pub fn is_relative_uri(URI) -> Bool
+
+pub fn is_reserved(Char) -> Bool
+
+pub fn is_scheme_char(Char) -> Bool
+
+pub fn is_segment_nz_nc_char(Char) -> Bool
+
+pub fn is_sub_delim(Char) -> Bool
+
+pub fn is_unreserved(Char) -> Bool
+
+pub fn is_userinfo_char(Char) -> Bool
+
+pub fn is_valid_encoded_string(String, (Char) -> Bool) -> Bool
+
+pub fn is_valid_percent_encoding(String) -> Bool
+
+pub fn is_valid_uri(String) -> Bool
+
+pub fn is_valid_uri_reference(String) -> Bool
+
+pub fn join_paths(String, String) -> String
+
+pub fn make_ipv4_host(String) -> HostType
+
+pub fn make_ipv6_host(String) -> HostType
+
+pub fn make_ipv_future_host(String) -> HostType
+
+pub fn make_reg_name_host(String) -> HostType
+
+pub fn new_builder() -> URIBuilder
+
+pub fn normalize_path(String) -> String
+
+pub fn normalize_uri_case(URI) -> URI
+
+pub fn parse_authority(String) -> Result[Authority, URIError]
+
+pub fn parse_fragment(String) -> Result[String, URIError]
+
+pub fn parse_host(String) -> Result[HostType, URIError]
+
+pub fn parse_ip_literal(String) -> Result[HostType, URIError]
+
+pub fn parse_ipv4_address(String) -> Result[String, URIError]
+
+pub fn parse_ipv6_address(String) -> Result[String, URIError]
+
+pub fn parse_ipv_future(String) -> Result[String, URIError]
+
+pub fn parse_query(String) -> Result[String, URIError]
+
+pub fn parse_query_params(String) -> Array[(String, String)]
+
+pub fn parse_scheme(String) -> Result[String, URIError]
+
+pub fn parse_uri(String) -> Result[URI, URIError]
+
+pub fn parse_uri_reference(String) -> Result[URI, URIError]
+
+pub fn path_segments(String) -> Array[String]
+
+pub fn percent_decode(String) -> Result[String, URIError]
+
+pub fn percent_encode(String, (Char) -> Bool) -> String
+
+pub fn resolve_reference(URI, URI) -> Result[URI, URIError]
+
+pub fn schemes_equal(String, String) -> Bool
+
+pub fn uri_to_string(URI) -> String
+
+pub fn uris_equivalent(URI, URI) -> Bool
+
+pub fn validate_path_abempty(String) -> Result[String, URIError]
+
+pub fn validate_scheme_specific(URI) -> Result[Unit, URIError]
+
+pub fn validate_uri_components(String, Authority?, String, String?, String?) -> Result[Unit, URIError]
+
+pub fn validate_uri_comprehensive(URI) -> Result[Unit, URIError]
+
+// Errors
+
+// Types and methods
+pub(all) struct Authority {
+  userinfo : String?
+  host : HostType
+  port : Int?
+} derive(Eq, @debug.Debug)
+
+pub(all) enum HostType {
+  IPv4(String)
+  IPv6(String)
+  IPvFuture(String)
+  RegName(String)
+} derive(Eq, @debug.Debug)
+
+pub(all) enum PathType {
+  AbEmpty
+  Absolute
+  NoScheme
+  Rootless
+  Empty
+} derive(Eq, @debug.Debug)
+
+pub(all) struct URI {
+  scheme : String
+  authority : Authority?
+  path : String
+  path_type : PathType
+  query : String?
+  fragment : String?
+} derive(Eq, @debug.Debug)
+
+pub struct URIBuilder {
+  mut scheme : String
+  mut authority : Authority?
+  mut path : String
+  mut query : String?
+  mut fragment : String?
+} derive(@debug.Debug)
+pub fn URIBuilder::add_path_segment(Self, String) -> Self
+pub fn URIBuilder::add_query_param(Self, String, String) -> Self
+pub fn URIBuilder::authority(Self, Authority) -> Self
+pub fn URIBuilder::build(Self) -> Result[URI, URIError]
+pub fn URIBuilder::fragment(Self, String) -> Self
+pub fn URIBuilder::host(Self, String) -> Self
+pub fn URIBuilder::path(Self, String) -> Self
+pub fn URIBuilder::port(Self, Int) -> Self
+pub fn URIBuilder::query(Self, String) -> Self
+pub fn URIBuilder::query_params(Self, Array[(String, String)]) -> Self
+pub fn URIBuilder::scheme(Self, String) -> Self
+pub fn URIBuilder::userinfo(Self, String) -> Self
+
+pub enum URIError {
+  InvalidScheme(String)
+  InvalidAuthority(String)
+  InvalidHost(String)
+  InvalidPort(String)
+  InvalidPath(String)
+  InvalidQuery(String)
+  InvalidFragment(String)
+  InvalidPercentEncoding(String)
+  MalformedURI(String)
+} derive(Eq, @debug.Debug)
+
+// Type aliases
+pub type URIResult[T] = Result[T, URIError]
+
+// Traits

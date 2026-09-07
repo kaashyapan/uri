@@ -3,7 +3,7 @@
 test "path classification empty" {
   match @uri.classify_and_validate_path("") {
     Ok((_, path)) => assert_eq(path, "")
-    Err(e) => fail("Empty path should be valid: \{to_repr(e)}")
+    Err(e) => fail("Empty path should be valid: \{Repr(e)}")
   }
 }
 
@@ -16,9 +16,7 @@ test "path classification absolute" {
     match @uri.classify_and_validate_path(absolute_paths[i]) {
       Ok((_, path)) => assert_eq(path, absolute_paths[i])
       Err(e) =>
-        fail(
-          "Absolute path should be valid \{absolute_paths[i]}: \{to_repr(e)}",
-        )
+        fail("Absolute path should be valid \{absolute_paths[i]}: \{Repr(e)}")
     }
   }
 }
@@ -30,9 +28,7 @@ test "path classification relative" {
     match @uri.classify_and_validate_path(relative_paths[i]) {
       Ok((_, path)) => assert_eq(path, relative_paths[i])
       Err(e) =>
-        fail(
-          "Relative path should be valid \{relative_paths[i]}: \{to_repr(e)}",
-        )
+        fail("Relative path should be valid \{relative_paths[i]}: \{Repr(e)}")
     }
   }
 }
@@ -55,7 +51,7 @@ test "path abempty validation" {
     match @uri.validate_path_abempty(valid_abempty[i]) {
       Ok(path) => assert_eq(path, valid_abempty[i])
       Err(e) =>
-        fail("Path-abempty should be valid \{valid_abempty[i]}: \{to_repr(e)}")
+        fail("Path-abempty should be valid \{valid_abempty[i]}: \{Repr(e)}")
     }
   }
 
@@ -89,7 +85,7 @@ test "path normalization" {
     }
   }
 
-  // Test complex cases separately  
+  // Test complex cases separately
   ignore(@uri.normalize_path(".."))
   // ".." might normalize to itself or to empty, both could be valid
 }

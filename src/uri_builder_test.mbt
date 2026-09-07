@@ -26,7 +26,7 @@ test "uri builder basic" {
       assert_eq(uri.query, Some("query=value"))
       assert_eq(uri.fragment, Some("fragment"))
     }
-    Err(e) => fail("Builder failed: \{to_repr(e)}")
+    Err(e) => fail("Builder failed: \{Repr(e)}")
   }
 }
 
@@ -47,7 +47,7 @@ test "uri builder with query params" {
         uri_str, "http://api.example.com/users?limit=10&offset=0&sort=name",
       )
     }
-    Err(e) => fail("Builder failed: \{to_repr(e)}")
+    Err(e) => fail("Builder failed: \{Repr(e)}")
   }
 }
 
@@ -68,7 +68,7 @@ test "uri builder with path segments" {
       assert_eq(uri_str.contains("users"), true)
       assert_eq(uri_str.contains("123"), true)
     }
-    Err(e) => fail("Builder failed: \{to_repr(e)}")
+    Err(e) => fail("Builder failed: \{Repr(e)}")
   }
 }
 
@@ -88,7 +88,7 @@ test "create uri functions" {
       let uri_str = @uri.uri_to_string(uri)
       assert_eq(uri_str, "http://example.com:8080/path?q=v#frag")
     }
-    Err(e) => fail("HTTP URI creation failed: \{to_repr(e)}")
+    Err(e) => fail("HTTP URI creation failed: \{Repr(e)}")
   }
 
   // Test HTTPS URI creation
@@ -98,7 +98,7 @@ test "create uri functions" {
       let uri_str = @uri.uri_to_string(uri)
       assert_eq(uri_str, "https://secure.example.com/")
     }
-    Err(e) => fail("HTTPS URI creation failed: \{to_repr(e)}")
+    Err(e) => fail("HTTPS URI creation failed: \{Repr(e)}")
   }
 
   // Test file URI creation
@@ -108,7 +108,7 @@ test "create uri functions" {
       let uri_str = @uri.uri_to_string(uri)
       assert_eq(uri_str, "file:///path/to/file.txt")
     }
-    Err(e) => fail("File URI creation failed: \{to_repr(e)}")
+    Err(e) => fail("File URI creation failed: \{Repr(e)}")
   }
 }
 
@@ -154,7 +154,7 @@ test "uri to string conversion" {
         let uri_str = @uri.uri_to_string(uri)
         assert_eq(uri_str, expected)
       }
-      Err(e) => fail("URI creation failed for case \{i}: \{to_repr(e)}")
+      Err(e) => fail("URI creation failed for case \{i}: \{Repr(e)}")
     }
   }
 }
@@ -173,7 +173,7 @@ test "uri resolution" {
           let resolved_str = @uri.uri_to_string(resolved)
           assert_eq(resolved_str, "http://example.com/a/d")
         }
-        Err(e) => fail("Resolution failed: \{to_repr(e)}")
+        Err(e) => fail("Resolution failed: \{Repr(e)}")
       }
     _ => fail("Failed to parse test URIs")
   }
@@ -190,7 +190,7 @@ test "uri resolution" {
           let resolved_str = @uri.uri_to_string(resolved)
           assert_eq(resolved_str, "https://other.com/x")
         }
-        Err(e) => fail("Absolute resolution failed: \{to_repr(e)}")
+        Err(e) => fail("Absolute resolution failed: \{Repr(e)}")
       }
     _ => fail("Failed to parse test URIs")
   }

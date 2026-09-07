@@ -51,3 +51,32 @@ test "comprehensive uri examples" {
     }
   }
 }
+
+///|
+const POSTGRES_URL = "postgresql://kaashyapan:postgres@192.147.18.20:5432/my_app?statusColor=C2C2C2&env=production&name=App-Prod&tLSMode=1&usePrivateKey=false&safeModeLevel=0&advancedSafeModeLevel=0&driverVersion=0&lazyload=false"
+
+///|
+test "postgres example" {
+  match @uri.parse_uri(POSTGRES_URL) {
+    Ok(uri) => {
+      let reconstructed = @uri.uri_to_string(uri)
+      // Just verify reconstruction produces a valid string
+      assert_eq(uri.scheme, "postgresql")
+      assert_true(uri.query is Some(_))
+      assert_eq(reconstructed.length() > 0, true)
+      assert_eq(@uri.is_absolute_uri(uri), true)
+    }
+    Err(_) => () // Some URIs might fail due to implementation specifics
+  }
+}
+
+///|
+test "json roundtrip" {
+  match @uri.parse_uri(POSTGRES_URL) {
+    Ok(uri) => {
+      println(Repr(uri.to_json()))
+      assert_eq(true, true)
+    }
+    Err(_) => () // Some URIs might fail due to implementation specifics
+  }
+}

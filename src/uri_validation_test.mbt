@@ -25,7 +25,7 @@ test "uri validation invalid" {
     "", // Empty
      "://example.com",
   ]
-  for i = 0 // No scheme  
+  for i = 0 // No scheme
       i < invalid_uris.length()
       i = i + 1 {
     let is_valid = @uri.is_valid_uri(invalid_uris[i])
@@ -57,7 +57,7 @@ test "absolute vs relative uris" {
       assert_eq(@uri.is_absolute_uri(uri1), true)
       assert_eq(@uri.is_relative_uri(uri1), false)
     }
-    Err(e) => fail("Failed to parse absolute URI: \{to_repr(e)}")
+    Err(e) => fail("Failed to parse absolute URI: \{Repr(e)}")
   }
 
   // Test relative URI reference
@@ -66,7 +66,7 @@ test "absolute vs relative uris" {
       assert_eq(@uri.is_absolute_uri(uri2), false)
       assert_eq(@uri.is_relative_uri(uri2), true)
     }
-    Err(e) => fail("Failed to parse relative URI: \{to_repr(e)}")
+    Err(e) => fail("Failed to parse relative URI: \{Repr(e)}")
   }
 }
 
@@ -77,9 +77,9 @@ test "http uri validation" {
     Ok(valid_http) =>
       match @uri.validate_scheme_specific(valid_http) {
         Ok(_) => () // Expected
-        Err(e) => fail("Valid HTTP URI failed validation: \{to_repr(e)}")
+        Err(e) => fail("Valid HTTP URI failed validation: \{Repr(e)}")
       }
-    Err(e) => fail("Failed to parse valid HTTP URI: \{to_repr(e)}")
+    Err(e) => fail("Failed to parse valid HTTP URI: \{Repr(e)}")
   }
 
   // Test scheme-specific validation with a URI that should be invalid for HTTP
@@ -101,9 +101,9 @@ test "file uri validation" {
     Ok(valid_file) =>
       match @uri.validate_scheme_specific(valid_file) {
         Ok(_) => () // Expected
-        Err(e) => fail("Valid file URI failed validation: \{to_repr(e)}")
+        Err(e) => fail("Valid file URI failed validation: \{Repr(e)}")
       }
-    Err(e) => fail("Failed to create file URI: \{to_repr(e)}")
+    Err(e) => fail("Failed to create file URI: \{Repr(e)}")
   }
 }
 
@@ -130,9 +130,8 @@ test "comprehensive uri validation" {
     Ok(valid_uri) =>
       match @uri.validate_uri_comprehensive(valid_uri) {
         Ok(_) => () // Expected
-        Err(e) =>
-          fail("Valid URI failed comprehensive validation: \{to_repr(e)}")
+        Err(e) => fail("Valid URI failed comprehensive validation: \{Repr(e)}")
       }
-    Err(e) => fail("Failed to parse test URI: \{to_repr(e)}")
+    Err(e) => fail("Failed to parse test URI: \{Repr(e)}")
   }
 }

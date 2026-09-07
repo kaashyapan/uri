@@ -9,8 +9,7 @@ test "scheme parsing valid" {
       Ok(scheme) =>
         // Schemes should be normalized to lowercase
         assert_eq(scheme, valid_schemes[i].to_lower())
-      Err(e) =>
-        fail("Should be valid scheme \{valid_schemes[i]}: \{to_repr(e)}")
+      Err(e) => fail("Should be valid scheme \{valid_schemes[i]}: \{Repr(e)}")
     }
   }
 }
@@ -32,7 +31,7 @@ test "query parsing" {
   for i = 0; i < valid_queries.length(); i = i + 1 {
     match @uri.parse_query(valid_queries[i]) {
       Ok(query) => assert_eq(query, valid_queries[i])
-      Err(e) => fail("Should be valid query \{valid_queries[i]}: \{to_repr(e)}")
+      Err(e) => fail("Should be valid query \{valid_queries[i]}: \{Repr(e)}")
     }
   }
 }
@@ -46,7 +45,7 @@ test "fragment parsing" {
     match @uri.parse_fragment(valid_fragments[i]) {
       Ok(fragment) => assert_eq(fragment, valid_fragments[i])
       Err(e) =>
-        fail("Should be valid fragment \{valid_fragments[i]}: \{to_repr(e)}")
+        fail("Should be valid fragment \{valid_fragments[i]}: \{Repr(e)}")
     }
   }
 }
@@ -111,6 +110,6 @@ test "uri case normalization" {
         None => fail("Expected authority")
       }
     }
-    Err(e) => fail("Failed to parse test URI: \{to_repr(e)}")
+    Err(e) => fail("Failed to parse test URI: \{Repr(e)}")
   }
 }

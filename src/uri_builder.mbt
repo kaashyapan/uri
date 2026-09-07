@@ -18,7 +18,7 @@ pub fn create_uri(
         Err(_) => Empty
       }
   }
-  let uri = { scheme, authority, path, path_type, query, fragment }
+  let uri = { scheme, authority, path, path_type, query, fragment, }
 
   // Validate the complete URI
   match validate_uri_comprehensive(uri) {
@@ -83,7 +83,7 @@ pub struct URIBuilder {
 ///|
 /// Create a new URI builder
 pub fn new_builder() -> URIBuilder {
-  { scheme: "", authority: None, path: "", query: None, fragment: None }
+  { scheme: "", authority: None, path: "", query: None, fragment: None, }
 }
 
 ///|
@@ -108,7 +108,7 @@ pub fn URIBuilder::authority(
 pub fn URIBuilder::host(self : URIBuilder, host : String) -> URIBuilder {
   let host_type : HostType = HostType::RegName(host)
   match self.authority {
-    Some(auth) => self.authority = Some({ ..auth, host: host_type })
+    Some(auth) => self.authority = Some({ ..auth, host: host_type, })
     None => self.authority = Some(create_authority(None, host_type, None))
   }
   self
@@ -118,7 +118,7 @@ pub fn URIBuilder::host(self : URIBuilder, host : String) -> URIBuilder {
 /// Set the port
 pub fn URIBuilder::port(self : URIBuilder, port : Int) -> URIBuilder {
   match self.authority {
-    Some(auth) => self.authority = Some({ ..auth, port: Some(port) })
+    Some(auth) => self.authority = Some({ ..auth, port: Some(port), })
     None => {
       // Create authority with empty host
       let host_type : HostType = HostType::RegName("")
@@ -132,7 +132,7 @@ pub fn URIBuilder::port(self : URIBuilder, port : Int) -> URIBuilder {
 /// Set the userinfo
 pub fn URIBuilder::userinfo(self : URIBuilder, userinfo : String) -> URIBuilder {
   match self.authority {
-    Some(auth) => self.authority = Some({ ..auth, userinfo: Some(userinfo) })
+    Some(auth) => self.authority = Some({ ..auth, userinfo: Some(userinfo), })
     None => {
       // Create authority with empty host
       let host_type : HostType = HostType::RegName("")

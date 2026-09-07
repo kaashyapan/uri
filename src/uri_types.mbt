@@ -9,16 +9,16 @@ pub(all) enum PathType {
   NoScheme // begins with a non-colon segment
   Rootless // begins with a segment
   Empty // zero characters
-} derive(Eq, Debug)
+} derive(Eq, Debug, ToJson, FromJson)
 
 ///|
 /// Represents different types of hosts
 pub(all) enum HostType {
   IPv4(String) // IPv4 address
-  IPv6(String) // IPv6 address  
+  IPv6(String) // IPv6 address
   IPvFuture(String) // Future IP version
   RegName(String) // Regular name (domain name)
-} derive(Eq, Debug)
+} derive(Eq, Debug, ToJson, FromJson)
 
 ///|
 /// Represents a parsed URI authority component
@@ -26,7 +26,7 @@ pub(all) struct Authority {
   userinfo : String? // optional userinfo
   host : HostType // host (required)
   port : Int? // optional port number
-} derive(Eq, Debug)
+} derive(Eq, Debug, ToJson, FromJson)
 
 ///|
 /// Represents a parsed URI
@@ -37,7 +37,7 @@ pub(all) struct URI {
   path_type : PathType // type of path
   query : String? // optional query
   fragment : String? // optional fragment
-} derive(Eq, Debug)
+} derive(Eq, Debug, ToJson, FromJson)
 
 ///|
 /// Represents parsing errors

@@ -7,7 +7,7 @@ test "ipv4 valid addresses" {
   for i = 0; i < valid_ipv4.length(); i = i + 1 {
     match @uri.parse_ipv4_address(valid_ipv4[i]) {
       Ok(addr) => assert_eq(addr, valid_ipv4[i])
-      Err(e) => fail("Should be valid IPv4 \{valid_ipv4[i]}: \{to_repr(e)}")
+      Err(e) => fail("Should be valid IPv4 \{valid_ipv4[i]}: \{Repr(e)}")
     }
   }
 }
@@ -39,7 +39,7 @@ test "ipv6 basic validation" {
   for i = 0; i < valid_ipv6.length(); i = i + 1 {
     match @uri.parse_ipv6_address(valid_ipv6[i]) {
       Ok(addr) => assert_eq(addr, valid_ipv6[i])
-      Err(e) => fail("Should be valid IPv6 \{valid_ipv6[i]}: \{to_repr(e)}")
+      Err(e) => fail("Should be valid IPv6 \{valid_ipv6[i]}: \{Repr(e)}")
     }
   }
 }
@@ -58,7 +58,7 @@ test "ipv6 invalid addresses" {
       i = i + 1 {
     match @uri.parse_ipv6_address(invalid_ipv6[i]) {
       Ok(_) => fail("Should be invalid IPv6: \{invalid_ipv6[i]}")
-      Err(_) => () // Expected  
+      Err(_) => () // Expected
     }
   }
 }
@@ -69,8 +69,7 @@ test "ipv_future parsing" {
   for i = 0; i < valid_future.length(); i = i + 1 {
     match @uri.parse_ipv_future(valid_future[i]) {
       Ok(addr) => assert_eq(addr, valid_future[i])
-      Err(e) =>
-        fail("Should be valid IPvFuture \{valid_future[i]}: \{to_repr(e)}")
+      Err(e) => fail("Should be valid IPvFuture \{valid_future[i]}: \{Repr(e)}")
     }
   }
 }
@@ -100,14 +99,14 @@ test "ip literal parsing" {
   match @uri.parse_ip_literal("[2001:db8::1]") {
     Ok(IPv6(addr)) => assert_eq(addr, "2001:db8::1")
     Ok(_) => fail("Expected IPv6 type")
-    Err(e) => fail("Parsing failed: \{to_repr(e)}")
+    Err(e) => fail("Parsing failed: \{Repr(e)}")
   }
 
   // IPvFuture literals
   match @uri.parse_ip_literal("[v1.abc]") {
     Ok(IPvFuture(addr)) => assert_eq(addr, "v1.abc")
     Ok(_) => fail("Expected IPvFuture type")
-    Err(e) => fail("Parsing failed: \{to_repr(e)}")
+    Err(e) => fail("Parsing failed: \{Repr(e)}")
   }
 
   // Invalid literals
@@ -133,21 +132,21 @@ test "host parsing" {
   match @uri.parse_host("192.168.1.1") {
     Ok(IPv4(addr)) => assert_eq(addr, "192.168.1.1")
     Ok(_) => fail("Expected IPv4 type")
-    Err(e) => fail("Parsing failed: \{to_repr(e)}")
+    Err(e) => fail("Parsing failed: \{Repr(e)}")
   }
 
   // IPv6 host (bracketed)
   match @uri.parse_host("[::1]") {
     Ok(IPv6(addr)) => assert_eq(addr, "::1")
     Ok(_) => fail("Expected IPv6 type")
-    Err(e) => fail("Parsing failed: \{to_repr(e)}")
+    Err(e) => fail("Parsing failed: \{Repr(e)}")
   }
 
   // Regular name host
   match @uri.parse_host("example.com") {
     Ok(HostType::RegName(name)) => assert_eq(name, "example.com")
     Ok(_) => fail("Expected RegName type")
-    Err(e) => fail("Parsing failed: \{to_repr(e)}")
+    Err(e) => fail("Parsing failed: \{Repr(e)}")
   }
 
   // Invalid host

@@ -11,7 +11,7 @@ test "authority with all components" {
       }
       assert_eq(auth.port, Some(8080))
     }
-    Err(e) => fail("Authority parsing failed: \{to_repr(e)}")
+    Err(e) => fail("Authority parsing failed: \{Repr(e)}")
   }
 }
 
@@ -27,7 +27,7 @@ test "authority host only" {
       }
       assert_eq(auth.port, None)
     }
-    Err(e) => fail("Authority parsing failed: \{to_repr(e)}")
+    Err(e) => fail("Authority parsing failed: \{Repr(e)}")
   }
 }
 
@@ -43,7 +43,7 @@ test "authority with port only" {
       }
       assert_eq(auth.port, Some(443))
     }
-    Err(e) => fail("Authority parsing failed: \{to_repr(e)}")
+    Err(e) => fail("Authority parsing failed: \{Repr(e)}")
   }
 }
 
@@ -59,7 +59,7 @@ test "authority with userinfo only" {
       }
       assert_eq(auth.port, None)
     }
-    Err(e) => fail("Authority parsing failed: \{to_repr(e)}")
+    Err(e) => fail("Authority parsing failed: \{Repr(e)}")
   }
 }
 
@@ -75,7 +75,7 @@ test "authority with ipv6 host" {
       }
       assert_eq(auth.port, Some(8080))
     }
-    Err(e) => fail("Authority parsing failed: \{to_repr(e)}")
+    Err(e) => fail("Authority parsing failed: \{Repr(e)}")
   }
 }
 
@@ -91,7 +91,7 @@ test "authority with ipv4 host" {
       }
       assert_eq(auth.port, Some(80))
     }
-    Err(e) => fail("Authority parsing failed: \{to_repr(e)}")
+    Err(e) => fail("Authority parsing failed: \{Repr(e)}")
   }
 }
 
@@ -130,7 +130,7 @@ test "authority creation and string conversion" {
       assert_eq(parsed_auth.port, port)
       // Note: host comparison would need custom logic
     }
-    Err(e) => fail("Round trip failed: \{to_repr(e)}")
+    Err(e) => fail("Round trip failed: \{Repr(e)}")
   }
 }
 

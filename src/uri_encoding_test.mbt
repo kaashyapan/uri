@@ -28,7 +28,7 @@ test "percent decoding basic" {
     let (input, expected) = test_cases[i]
     match @uri.percent_decode(input) {
       Ok(decoded) => assert_eq(decoded, expected)
-      Err(e) => fail("Decoding failed for \{input}: \{to_repr(e)}")
+      Err(e) => fail("Decoding failed for \{input}: \{Repr(e)}")
     }
   }
 }
@@ -46,7 +46,7 @@ test "percent encoding roundtrip" {
     })
     match @uri.percent_decode(encoded) {
       Ok(decoded) => assert_eq(decoded, original)
-      Err(e) => fail("Roundtrip failed for \{original}: \{to_repr(e)}")
+      Err(e) => fail("Roundtrip failed for \{original}: \{Repr(e)}")
     }
   }
 }

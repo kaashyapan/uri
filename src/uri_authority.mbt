@@ -149,7 +149,7 @@ pub fn parse_authority(s : String) -> URIResult[Authority] {
 
     // Parse the host
     match parse_host(host_str) {
-      Ok(host) => Ok({ userinfo, host, port })
+      Ok(host) => Ok({ userinfo, host, port, })
       Err(e) => Err(e)
     }
   }
@@ -162,7 +162,7 @@ pub fn create_authority(
   host : HostType,
   port : Int?,
 ) -> Authority {
-  { userinfo, host, port }
+  { userinfo, host, port, }
 }
 
 ///|
