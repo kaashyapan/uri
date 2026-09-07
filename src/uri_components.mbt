@@ -61,13 +61,14 @@ pub fn parse_fragment(s : String) -> URIResult[String] {
 }
 
 ///|
-/// Split query string into key-value pairs
-pub fn parse_query_params(query : String) -> Array[(String, String)] {
+/// Split query string into key-value pairs.
+/// Keys without '=' map to None; "key=" maps to Some("").
+pub fn parse_query_params(query : String) -> Array[(String, String?)] {
   if query.is_empty() {
     return []
   }
   let pairs = query.split("&")
-  let result : Array[(String, String)] = []
+  let result : Array[(String, String?)] = []
   for pair in pairs {
     let pair_str = pair.to_owned()
     if pair_str.contains("=") {
@@ -79,10 +80,10 @@ pub fn parse_query_params(query : String) -> Array[(String, String)] {
           // Decode percent-encoded values
           match (percent_decode(key), percent_decode(value)) {
             (Ok(decoded_key), Ok(decoded_value)) =>
-              result.push((decoded_key, decoded_value))
+              result.push((decoded_key, Some(decoded_value)))
             _ =>
               // If decoding fails, keep original values
-              result.push((key, value))
+              result.push((key, Some(value)))
           }
         }
         None => () // Should not happen since we checked contains
@@ -90,8 +91,8 @@ pub fn parse_query_params(query : String) -> Array[(String, String)] {
     } else {
       // Key without value
       match percent_decode(pair_str) {
-        Ok(decoded_key) => result.push((decoded_key, ""))
-        Err(_) => result.push((pair_str, ""))
+        Ok(decoded_key) => result.push((decoded_key, None))
+        Err(_) => result.push((pair_str, None))
       }
     }
   }
@@ -99,8 +100,38 @@ pub fn parse_query_params(query : String) -> Array[(String, String)] {
 }
 
 ///|
-/// Build query string from key-value pairs
-pub fn build_query_string(params : Array[(String, String)]) -> String {
+/// Parse and validate a raw query string into a map of key-value pairs.
+/// Keys without '=' map to None; an empty/absent query yields an empty map.
+pub fn parse_query_map(query : String) -> URIResult[Map[String, String?]] {
+  match parse_query(query) {
+    Err(e) => Err(e)
+    Ok(q) => {
+      let map : Map[String, String?] = Map([])
+      for pair in parse_query_params(q) {
+        let (key, value) = pair
+        map.set(key, value)
+      }
+      Ok(map)
+    }
+  }
+}
+
+///|
+/// Get the value of a query parameter from a URI.
+/// Returns Some(value) when the key exists with a value (Some("") for "key="),
+/// None for a bare key without a value, and None when the key is absent
+/// or the URI has no query at all.
+pub fn URI::get_query(self : URI, key : String) -> String? {
+  match self.query.get(key) {
+    Some(value) => value
+    None => None
+  }
+}
+
+///|
+/// Build query string from key-value pairs.
+/// None values render as a bare key; Some("") renders as "key=".
+pub fn build_query_string(params : Array[(String, String?)]) -> String {
   if params.is_empty() {
     return ""
   }
@@ -108,11 +139,12 @@ pub fn build_query_string(params : Array[(String, String)]) -> String {
   for i = 0; i < params.length(); i = i + 1 {
     let (key, value) = params[i]
     let encoded_key = encode_query(key)
-    if value.is_empty() {
-      parts.push(encoded_key)
-    } else {
-      let encoded_value = encode_query(value)
-      parts.push(encoded_key + "=" + encoded_value)
+    match value {
+      None => parts.push(encoded_key)
+      Some(v) => {
+        let encoded_value = encode_query(v)
+        parts.push(encoded_key + "=" + encoded_value)
+      }
     }
   }
   parts.join("&")
@@ -124,7 +156,7 @@ pub fn validate_uri_components(
   scheme : String,
   authority : Authority?,
   path : String,
-  query : String?,
+  query : Map[String, String?],
   fragment : String?,
 ) -> URIResult[Unit] {
   // Validate scheme
@@ -133,15 +165,10 @@ pub fn validate_uri_components(
     Err(e) => return Err(e)
   }
 
-  // Validate query if present
-  match query {
-    Some(q) =>
-      match parse_query(q) {
-        Ok(_) => ()
-        Err(e) => return Err(e)
-      }
-    None => ()
-  }
+  // Query keys/values are stored decoded; the raw query string is
+  // validated at parse time (see parse_query_map), so there is nothing
+  // further to validate here.
+  ignore(query)
 
   // Validate fragment if present
   match fragment {

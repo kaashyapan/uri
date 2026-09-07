@@ -6,7 +6,7 @@ pub fn create_uri(
   scheme : String,
   authority : Authority?,
   path : String,
-  query : String?,
+  query : Map[String, String?],
   fragment : String?,
 ) -> URIResult[URI] {
   // Determine path type based on context
@@ -30,7 +30,7 @@ pub fn create_uri(
 ///|
 /// Create a simple URI with just scheme and path
 pub fn create_simple_uri(scheme : String, path : String) -> URIResult[URI] {
-  create_uri(scheme, None, path, None, None)
+  create_uri(scheme, None, path, Map([]), None)
 }
 
 ///|
@@ -39,7 +39,7 @@ pub fn create_http_uri(
   host : String,
   port : Int?,
   path : String,
-  query : String?,
+  query : Map[String, String?],
   fragment : String?,
 ) -> URIResult[URI] {
   let host_type = HostType::RegName(host)
@@ -53,7 +53,7 @@ pub fn create_https_uri(
   host : String,
   port : Int?,
   path : String,
-  query : String?,
+  query : Map[String, String?],
   fragment : String?,
 ) -> URIResult[URI] {
   let host_type = HostType::RegName(host)
@@ -67,7 +67,7 @@ pub fn create_file_uri(path : String) -> URIResult[URI] {
   let normalized_path = if path.has_prefix("/") { path } else { "/" + path }
   // File URIs typically have empty authority, which results in file:///path
   let empty_authority = create_authority(None, HostType::RegName(""), None)
-  create_uri("file", Some(empty_authority), normalized_path, None, None)
+  create_uri("file", Some(empty_authority), normalized_path, Map([]), None)
 }
 
 ///|
@@ -76,14 +76,14 @@ pub struct URIBuilder {
   mut scheme : String
   mut authority : Authority?
   mut path : String
-  mut query : String?
+  mut query : Map[String, String?]
   mut fragment : String?
 } derive(Debug)
 
 ///|
 /// Create a new URI builder
 pub fn new_builder() -> URIBuilder {
-  { scheme: "", authority: None, path: "", query: None, fragment: None, }
+  { scheme: "", authority: None, path: "", query: Map([]), fragment: None, }
 }
 
 ///|
@@ -171,9 +171,9 @@ pub fn URIBuilder::add_path_segment(
 }
 
 ///|
-/// Set the query
+/// Set the query from a raw query string
 pub fn URIBuilder::query(self : URIBuilder, query : String) -> URIBuilder {
-  self.query = Some(query)
+  self.query = Map::from_iter(parse_query_params(query).iter())
   self
 }
 
@@ -181,10 +181,12 @@ pub fn URIBuilder::query(self : URIBuilder, query : String) -> URIBuilder {
 /// Set query parameters
 pub fn URIBuilder::query_params(
   self : URIBuilder,
-  params : Array[(String, String)],
+  params : Array[(String, String?)],
 ) -> URIBuilder {
-  let query_string = build_query_string(params)
-  self.query = if query_string.is_empty() { None } else { Some(query_string) }
+  for pair in params {
+    let (key, value) = pair
+    self.query.set(key, value)
+  }
   self
 }
 
@@ -195,17 +197,7 @@ pub fn URIBuilder::add_query_param(
   key : String,
   value : String,
 ) -> URIBuilder {
-  let encoded_key = encode_query(key)
-  let encoded_value = encode_query(value)
-  let param = if value.is_empty() {
-    encoded_key
-  } else {
-    encoded_key + "=" + encoded_value
-  }
-  match self.query {
-    Some(existing) => self.query = Some(existing + "&" + param)
-    None => self.query = Some(param)
-  }
+  self.query.set(key, Some(value))
   self
 }
 
@@ -242,9 +234,8 @@ pub fn uri_to_string(uri : URI) -> String {
   result = result + uri.path
 
   // Add query
-  match uri.query {
-    Some(q) => result = result + "?" + q
-    None => ()
+  if !uri.query.is_empty() {
+    result = result + "?" + build_query_string(uri.query.to_array())
   }
 
   // Add fragment
@@ -272,9 +263,10 @@ pub fn resolve_reference(base : URI, reference : URI) -> URIResult[URI] {
         // Reference has no authority
         if reference.path.is_empty() {
           // Reference has empty path
-          let target_query = match reference.query {
-            Some(_) => reference.query
-            None => base.query
+          let target_query = if reference.query.is_empty() {
+            base.query
+          } else {
+            reference.query
           }
           return Ok({
             scheme: target_scheme,

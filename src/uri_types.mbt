@@ -35,7 +35,7 @@ pub(all) struct URI {
   authority : Authority? // optional authority
   path : String // path
   path_type : PathType // type of path
-  query : String? // optional query
+  query : Map[String, String?] // query parameters (None = key without value); empty map means no query
   fragment : String? // optional fragment
 } derive(Eq, Debug, ToJson, FromJson)
 

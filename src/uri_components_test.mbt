@@ -54,11 +54,11 @@ test "fragment parsing" {
 test "query parameter parsing" {
   let test_cases = [
     ("", []),
-    ("key=value", [("key", "value")]),
-    ("a=1&b=2", [("a", "1"), ("b", "2")]),
-    ("key", [("key", "")]),
-    ("a=1&b&c=3", [("a", "1"), ("b", ""), ("c", "3")]),
-    ("hello%20world=test", [("hello world", "test")]),
+    ("key=value", [("key", Some("value"))]),
+    ("a=1&b=2", [("a", Some("1")), ("b", Some("2"))]),
+    ("key", [("key", None)]),
+    ("a=1&b&c=3", [("a", Some("1")), ("b", None), ("c", Some("3"))]),
+    ("hello%20world=test", [("hello world", Some("test"))]),
   ]
   for i = 0; i < test_cases.length(); i = i + 1 {
     let (query, expected) = test_cases[i]
@@ -74,10 +74,11 @@ test "query parameter parsing" {
 test "query string building" {
   let test_cases = [
     ([], ""),
-    ([("key", "value")], "key=value"),
-    ([("a", "1"), ("b", "2")], "a=1&b=2"),
-    ([("key", "")], "key"),
-    ([("hello world", "test")], "hello%20world=test"),
+    ([("key", Some("value"))], "key=value"),
+    ([("a", Some("1")), ("b", Some("2"))], "a=1&b=2"),
+    ([("key", None)], "key"),
+    ([("key", Some(""))], "key="),
+    ([("hello world", Some("test"))], "hello%20world=test"),
   ]
   for i = 0; i < test_cases.length(); i = i + 1 {
     let (params, expected) = test_cases[i]
@@ -111,5 +112,42 @@ test "uri case normalization" {
       }
     }
     Err(e) => fail("Failed to parse test URI: \{Repr(e)}")
+  }
+}
+
+///|
+test "get query parameter from URI" {
+  // Key with a value
+  match @uri.parse_uri("http://example.com/path?a=1&b=2") {
+    Ok(uri) => {
+      assert_eq(uri.get_query("a"), Some("1"))
+      assert_eq(uri.get_query("b"), Some("2"))
+      assert_eq(uri.get_query("c"), None)
+    }
+    Err(e) => fail("Failed to parse URI: \{Repr(e)}")
+  }
+
+  // Key with an empty value ("key=" stores Some(""))
+  match @uri.parse_uri("http://example.com/path?key=") {
+    Ok(uri) => assert_eq(URI::get_query(uri, "key"), Some(""))
+    Err(e) => fail("Failed to parse URI: \{Repr(e)}")
+  }
+
+  // Bare key without a value maps to None
+  match @uri.parse_uri("http://example.com/path?key") {
+    Ok(uri) => assert_eq(URI::get_query(uri, "key"), None)
+    Err(e) => fail("Failed to parse URI: \{Repr(e)}")
+  }
+
+  // Keys and values are stored percent-decoded
+  match @uri.parse_uri("http://example.com/path?q=hello%20world") {
+    Ok(uri) => assert_eq(URI::get_query(uri, "q"), Some("hello world"))
+    Err(e) => fail("Failed to parse URI: \{Repr(e)}")
+  }
+
+  // URI without a query
+  match @uri.parse_uri("http://example.com/path") {
+    Ok(uri) => assert_eq(URI::get_query(uri, "a"), None)
+    Err(e) => fail("Failed to parse URI: \{Repr(e)}")
   }
 }

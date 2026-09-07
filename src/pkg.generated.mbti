@@ -3,12 +3,13 @@ package "kaashyapan/uri"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
 }
 
 // Values
 pub fn authority_to_string(Authority) -> String
 
-pub fn build_query_string(Array[(String, String)]) -> String
+pub fn build_query_string(Array[(String, String?)]) -> String
 
 pub fn classify_and_validate_path(String) -> Result[(PathType, String), URIError]
 
@@ -16,13 +17,13 @@ pub fn create_authority(String?, HostType, Int?) -> Authority
 
 pub fn create_file_uri(String) -> Result[URI, URIError]
 
-pub fn create_http_uri(String, Int?, String, String?, String?) -> Result[URI, URIError]
+pub fn create_http_uri(String, Int?, String, Map[String, String?], String?) -> Result[URI, URIError]
 
-pub fn create_https_uri(String, Int?, String, String?, String?) -> Result[URI, URIError]
+pub fn create_https_uri(String, Int?, String, Map[String, String?], String?) -> Result[URI, URIError]
 
 pub fn create_simple_uri(String, String) -> Result[URI, URIError]
 
-pub fn create_uri(String, Authority?, String, String?, String?) -> Result[URI, URIError]
+pub fn create_uri(String, Authority?, String, Map[String, String?], String?) -> Result[URI, URIError]
 
 pub fn encode_fragment(String) -> String
 
@@ -108,7 +109,9 @@ pub fn parse_ipv_future(String) -> Result[String, URIError]
 
 pub fn parse_query(String) -> Result[String, URIError]
 
-pub fn parse_query_params(String) -> Array[(String, String)]
+pub fn parse_query_map(String) -> Result[Map[String, String?], URIError]
+
+pub fn parse_query_params(String) -> Array[(String, String?)]
 
 pub fn parse_scheme(String) -> Result[String, URIError]
 
@@ -134,7 +137,7 @@ pub fn validate_path_abempty(String) -> Result[String, URIError]
 
 pub fn validate_scheme_specific(URI) -> Result[Unit, URIError]
 
-pub fn validate_uri_components(String, Authority?, String, String?, String?) -> Result[Unit, URIError]
+pub fn validate_uri_components(String, Authority?, String, Map[String, String?], String?) -> Result[Unit, URIError]
 
 pub fn validate_uri_comprehensive(URI) -> Result[Unit, URIError]
 
@@ -145,14 +148,14 @@ pub(all) struct Authority {
   userinfo : String?
   host : HostType
   port : Int?
-} derive(Eq, @debug.Debug)
+} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
 
 pub(all) enum HostType {
   IPv4(String)
   IPv6(String)
   IPvFuture(String)
   RegName(String)
-} derive(Eq, @debug.Debug)
+} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
 
 pub(all) enum PathType {
   AbEmpty
@@ -160,22 +163,23 @@ pub(all) enum PathType {
   NoScheme
   Rootless
   Empty
-} derive(Eq, @debug.Debug)
+} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
 
 pub(all) struct URI {
   scheme : String
   authority : Authority?
   path : String
   path_type : PathType
-  query : String?
+  query : Map[String, String?]
   fragment : String?
-} derive(Eq, @debug.Debug)
+} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+pub fn URI::get_query(Self, String) -> String?
 
 pub struct URIBuilder {
   mut scheme : String
   mut authority : Authority?
   mut path : String
-  mut query : String?
+  mut query : Map[String, String?]
   mut fragment : String?
 } derive(@debug.Debug)
 pub fn URIBuilder::add_path_segment(Self, String) -> Self
@@ -187,7 +191,7 @@ pub fn URIBuilder::host(Self, String) -> Self
 pub fn URIBuilder::path(Self, String) -> Self
 pub fn URIBuilder::port(Self, Int) -> Self
 pub fn URIBuilder::query(Self, String) -> Self
-pub fn URIBuilder::query_params(Self, Array[(String, String)]) -> Self
+pub fn URIBuilder::query_params(Self, Array[(String, String?)]) -> Self
 pub fn URIBuilder::scheme(Self, String) -> Self
 pub fn URIBuilder::userinfo(Self, String) -> Self
 

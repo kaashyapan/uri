@@ -23,7 +23,7 @@ test "uri builder basic" {
         None => fail("Expected authority")
       }
       assert_eq(uri.path, "/path")
-      assert_eq(uri.query, Some("query=value"))
+      assert_eq(uri.query.get("query"), Some(Some("value")))
       assert_eq(uri.fragment, Some("fragment"))
     }
     Err(e) => fail("Builder failed: \{Repr(e)}")
@@ -43,9 +43,11 @@ test "uri builder with query params" {
     .build() {
     Ok(uri) => {
       let uri_str = @uri.uri_to_string(uri)
-      assert_eq(
-        uri_str, "http://api.example.com/users?limit=10&offset=0&sort=name",
-      )
+      // Map iteration order is unspecified, so check params individually
+      assert_eq(uri_str.has_prefix("http://api.example.com/users?"), true)
+      assert_eq(uri_str.contains("limit=10"), true)
+      assert_eq(uri_str.contains("offset=0"), true)
+      assert_eq(uri_str.contains("sort=name"), true)
     }
     Err(e) => fail("Builder failed: \{Repr(e)}")
   }
@@ -80,7 +82,7 @@ test "create uri functions" {
       "example.com",
       Some(8080),
       "/path",
-      Some("q=v"),
+      Map([("q", Some("v"))]),
       Some("frag"),
     ) {
     Ok(uri) => {
@@ -92,7 +94,7 @@ test "create uri functions" {
   }
 
   // Test HTTPS URI creation
-  match @uri.create_https_uri("secure.example.com", None, "/", None, None) {
+  match @uri.create_https_uri("secure.example.com", None, "/", Map([]), None) {
     Ok(uri) => {
       assert_eq(uri.scheme, "https")
       let uri_str = @uri.uri_to_string(uri)
@@ -115,21 +117,21 @@ test "create uri functions" {
 ///|
 test "uri to string conversion" {
   let test_cases = [
-    ("http", Some("example.com"), "/", None, None, "http://example.com/"),
+    ("http", Some("example.com"), "/", Map([]), None, "http://example.com/"),
     (
       "https",
       Some("user@host.com:443"),
       "/path",
-      Some("q=v"),
+      Map([("q", Some("v"))]),
       Some("frag"),
       "https://user@host.com:443/path?q=v#frag",
     ),
-    ("file", Some(""), "/path/file", None, None, "file:///path/file"),
+    ("file", Some(""), "/path/file", Map([]), None, "file:///path/file"),
     (
       "ftp",
       Some("ftp.example.com"),
       "/dir/file.txt",
-      None,
+      Map([]),
       None,
       "ftp://ftp.example.com/dir/file.txt",
     ),

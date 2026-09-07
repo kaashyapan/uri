@@ -24,7 +24,7 @@ test "main function demo" {
         None => fail("Expected authority")
       }
       assert_eq(uri.path, "/path")
-      assert_eq(uri.query, Some("query=value"))
+      assert_eq(uri.query.get("query"), Some(Some("value")))
       assert_eq(uri.fragment, Some("fragment"))
     }
     Err(_) => fail("Should parse successfully")
@@ -53,7 +53,7 @@ test "comprehensive uri examples" {
 }
 
 ///|
-const POSTGRES_URL = "postgresql://kaashyapan:postgres@192.147.18.20:5432/my_app?statusColor=C2C2C2&env=production&name=App-Prod&tLSMode=1&usePrivateKey=false&safeModeLevel=0&advancedSafeModeLevel=0&driverVersion=0&lazyload=false"
+const POSTGRES_URL = "postgresql://kaashyapan:postgres@192.147.18.20:5432/my_app?statusColor=&env=production&name=App-Prod&tLSMode=1&usePrivateKey=false&safeModeLevel=0&advancedSafeModeLevel=0&driverVersion=0&lazyload=false"
 
 ///|
 test "postgres example" {
@@ -62,7 +62,8 @@ test "postgres example" {
       let reconstructed = @uri.uri_to_string(uri)
       // Just verify reconstruction produces a valid string
       assert_eq(uri.scheme, "postgresql")
-      assert_true(uri.query is Some(_))
+      assert_false(uri.query.is_empty())
+      assert_eq(uri.query.length(), 9)
       assert_eq(reconstructed.length() > 0, true)
       assert_eq(@uri.is_absolute_uri(uri), true)
     }
@@ -74,8 +75,9 @@ test "postgres example" {
 test "json roundtrip" {
   match @uri.parse_uri(POSTGRES_URL) {
     Ok(uri) => {
-      println(Repr(uri.to_json()))
-      assert_eq(true, true)
+      let json = uri.to_json()
+      let uri_ofJson = @json.from_json(json)
+      assert_eq(uri, uri_ofJson)
     }
     Err(_) => () // Some URIs might fail due to implementation specifics
   }

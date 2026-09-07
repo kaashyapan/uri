@@ -58,11 +58,11 @@ fn parse_hier_part_and_rest(
       // Validate query
       let validated_query = match query {
         Some(q) =>
-          match parse_query(q) {
-            Ok(valid_q) => Some(valid_q)
+          match parse_query_map(q) {
+            Ok(valid_q) => valid_q
             Err(e) => return Err(e)
           }
-        None => None
+        None => Map([])
       }
 
       // Validate fragment  
@@ -248,11 +248,11 @@ fn parse_relative_reference(rel_ref : String) -> URIResult[URI] {
       // Validate query
       let validated_query = match query {
         Some(q) =>
-          match parse_query(q) {
-            Ok(valid_q) => Some(valid_q)
+          match parse_query_map(q) {
+            Ok(valid_q) => valid_q
             Err(e) => return Err(e)
           }
-        None => None
+        None => Map([])
       }
 
       // Validate fragment
