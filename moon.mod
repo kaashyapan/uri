@@ -1,6 +1,6 @@
 name = "kaashyapan/uri"
 
-version = "0.1.4"
+version = "0.1.5"
 
 readme = "README.md"
 
@@ -13,3 +13,7 @@ keywords = [ "uri", "parser", "http" ]
 description = "URI parser and builder for Moonbit"
 
 source = "src"
+
+import {
+  "moonbitlang/x@0.5.1",
+}

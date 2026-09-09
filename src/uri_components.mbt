@@ -129,6 +129,21 @@ pub fn URI::get_query(self : URI, key : String) -> String? {
 }
 
 ///|
+/// Escape the query-string delimiters '&' and '=' inside an encoded key or
+/// value, so they cannot be mistaken for parameter separators.
+fn escape_query_delimiters(s : String) -> String {
+  let buf = StringBuilder()
+  for c in s.to_array() {
+    match c {
+      '&' => buf.write_string("%26")
+      '=' => buf.write_string("%3D")
+      _ => buf.write_char(c)
+    }
+  }
+  buf.to_string()
+}
+
+///|
 /// Build query string from key-value pairs.
 /// None values render as a bare key; Some("") renders as "key=".
 pub fn build_query_string(params : Array[(String, String?)]) -> String {
@@ -138,11 +153,11 @@ pub fn build_query_string(params : Array[(String, String?)]) -> String {
   let parts : Array[String] = []
   for i = 0; i < params.length(); i = i + 1 {
     let (key, value) = params[i]
-    let encoded_key = encode_query(key)
+    let encoded_key = escape_query_delimiters(encode_query(key))
     match value {
       None => parts.push(encoded_key)
       Some(v) => {
-        let encoded_value = encode_query(v)
+        let encoded_value = escape_query_delimiters(encode_query(v))
         parts.push(encoded_key + "=" + encoded_value)
       }
     }

@@ -42,7 +42,7 @@ pub fn create_http_uri(
   query : Map[String, String?],
   fragment : String?,
 ) -> URIResult[URI] {
-  let host_type = HostType::RegName(host)
+  let host_type : HostType = HostType::RegName(encode_reg_name(host))
   let authority = create_authority(None, host_type, port)
   create_uri("http", Some(authority), path, query, fragment)
 }
@@ -56,7 +56,7 @@ pub fn create_https_uri(
   query : Map[String, String?],
   fragment : String?,
 ) -> URIResult[URI] {
-  let host_type = HostType::RegName(host)
+  let host_type : HostType = HostType::RegName(encode_reg_name(host))
   let authority = create_authority(None, host_type, port)
   create_uri("https", Some(authority), path, query, fragment)
 }
@@ -106,7 +106,7 @@ pub fn URIBuilder::authority(
 ///|
 /// Set the host (creates authority if needed)
 pub fn URIBuilder::host(self : URIBuilder, host : String) -> URIBuilder {
-  let host_type : HostType = HostType::RegName(host)
+  let host_type : HostType = HostType::RegName(encode_reg_name(host))
   match self.authority {
     Some(auth) => self.authority = Some({ ..auth, host: host_type, })
     None => self.authority = Some(create_authority(None, host_type, None))
@@ -131,12 +131,13 @@ pub fn URIBuilder::port(self : URIBuilder, port : Int) -> URIBuilder {
 ///|
 /// Set the userinfo
 pub fn URIBuilder::userinfo(self : URIBuilder, userinfo : String) -> URIBuilder {
+  let encoded = encode_userinfo(userinfo)
   match self.authority {
-    Some(auth) => self.authority = Some({ ..auth, userinfo: Some(userinfo), })
+    Some(auth) => self.authority = Some({ ..auth, userinfo: Some(encoded), })
     None => {
       // Create authority with empty host
       let host_type : HostType = HostType::RegName("")
-      self.authority = Some(create_authority(Some(userinfo), host_type, None))
+      self.authority = Some(create_authority(Some(encoded), host_type, None))
     }
   }
   self
@@ -204,7 +205,7 @@ pub fn URIBuilder::add_query_param(
 ///|
 /// Set the fragment
 pub fn URIBuilder::fragment(self : URIBuilder, fragment : String) -> URIBuilder {
-  self.fragment = Some(fragment)
+  self.fragment = Some(encode_fragment(fragment))
   self
 }
 

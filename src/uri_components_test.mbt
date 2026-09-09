@@ -151,3 +151,37 @@ test "get query parameter from URI" {
     Err(e) => fail("Failed to parse URI: \{Repr(e)}")
   }
 }
+
+///|
+test "build_query_string escapes delimiters inside keys and values" {
+  let params : Array[(String, String?)] = [("q", Some("你好&世界=1"))]
+  let built = build_query_string(params)
+  // '&' and '=' inside the value must not be treated as separators
+  assert_eq(built, "q=%E4%BD%A0%E5%A5%BD%26%E4%B8%96%E7%95%8C%3D1")
+  // round-trip through the parser must recover the original value
+  match parse_query_params(built) {
+    [(k, Some(v))] => {
+      assert_eq(k, "q")
+      assert_eq(v, "你好&世界=1")
+    }
+    _ => fail("expected single decoded parameter")
+  }
+}
+
+///|
+test "build_query_string handles chinese keys and bare keys" {
+  let params : Array[(String, String?)] = [
+    ("搜索", Some("你好")),
+    ("标签", None),
+  ]
+  let built = build_query_string(params)
+  assert_eq(built, "%E6%90%9C%E7%B4%A2=%E4%BD%A0%E5%A5%BD&%E6%A0%87%E7%AD%BE")
+  match parse_query_params(built) {
+    [(k1, Some(v)), (k2, None)] => {
+      assert_eq(k1, "搜索")
+      assert_eq(v, "你好")
+      assert_eq(k2, "标签")
+    }
+    _ => fail("expected two decoded parameters")
+  }
+}

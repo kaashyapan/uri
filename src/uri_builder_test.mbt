@@ -197,3 +197,31 @@ test "uri resolution" {
     _ => fail("Failed to parse test URIs")
   }
 }
+
+///|
+test "builder percent-encodes chinese host and userinfo" {
+  // Raw non-ASCII reg-names/userinfo must come out percent-encoded (RFC 3986)
+  match new_builder().scheme("https").host("例え.jp").build() {
+    Ok(uri) => assert_eq(uri_to_string(uri), "https://%E4%BE%8B%E3%81%88.jp")
+    Err(e) => fail("build failed: \{Repr(e)}")
+  }
+  match
+    new_builder().scheme("https").host("example.com").userinfo("用户").build() {
+    Ok(uri) =>
+      assert_eq(uri_to_string(uri), "https://%E7%94%A8%E6%88%B7@example.com")
+    Err(e) => fail("build failed: \{Repr(e)}")
+  }
+  match create_http_uri("例え.jp", None, "/", Map([]), None) {
+    Ok(uri) => assert_eq(uri_to_string(uri), "http://%E4%BE%8B%E3%81%88.jp/")
+    Err(e) => fail("build failed: \{Repr(e)}")
+  }
+  // Already-encoded or ASCII hosts must be preserved exactly
+  match new_builder().scheme("https").host("%E4%BE%8B%E3%81%88.jp").build() {
+    Ok(uri) => assert_eq(uri_to_string(uri), "https://%E4%BE%8B%E3%81%88.jp")
+    Err(e) => fail("build failed: \{Repr(e)}")
+  }
+  match new_builder().scheme("https").host("example.com").build() {
+    Ok(uri) => assert_eq(uri_to_string(uri), "https://example.com")
+    Err(e) => fail("build failed: \{Repr(e)}")
+  }
+}
